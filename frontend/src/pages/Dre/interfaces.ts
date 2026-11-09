@@ -94,6 +94,7 @@ export const typeDataDreEnum = {
   MARKETING: 'MARKETING',
   KM_VISITAS: 'KM_VISITAS',
   PRICE_MED_M2: 'PRICE_MED_M2',
+  TICKET_MED: 'TICKET_MED',
 };
 
 export const typeDataDreTextEnum: any = {
@@ -120,6 +121,7 @@ export const typeDataDreTextEnum: any = {
   MARKETING: 'Total em publicidade',
   KM_VISITAS: 'KM visitas',
   PRICE_MED_M2: 'Médio M2',
+  TICKET_MED: 'Ticket Médio',
 };
 
 export interface DreTableProps {

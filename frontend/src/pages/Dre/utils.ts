@@ -168,24 +168,26 @@ export const getDivider = (selectedYear: number) => {
   const currentYear = date.getFullYear();
   const month = date.getMonth();
 
-  const divider = selectedYear === currentYear ? month + 1 : 12;
+  const divider = selectedYear === currentYear ? month : 12;
   return divider;
 };
 
 const getValueAcc = (arrayGroup: Array<DreTotals>) => {
   const value = sum(arrayGroup);
-  if (arrayGroup[0].name === typeDataDreEnum.PRICE_MED_M2) {
+  const name = arrayGroup[0].name;
+  const array = [typeDataDreEnum.PRICE_MED_M2, typeDataDreEnum.TICKET_MED];
+  if (array.includes(name)) {
     const divider = getDivider(arrayGroup[0].year);
     return (value / divider).toFixed(2);
   }
   return value;
 };
 
-export const groupByYearAndMonth = (dados:any = []) => {
+export const groupByYearAndMonth = (dados: any = []) => {
   const agrupado = new Map();
 
   for (const item of dados) {
-    const chave = `${item.year}-${String(item.month).padStart(2, "0")}`;
+    const chave = `${item.year}-${String(item.month).padStart(2, '0')}`;
 
     if (!agrupado.has(chave)) {
       agrupado.set(chave, {
@@ -195,7 +197,7 @@ export const groupByYearAndMonth = (dados:any = []) => {
         total: 0,
         totalCost: 0,
         valuePerMeter: 0,
-        count: 0,
+        count: 0
       });
     }
 
@@ -213,6 +215,6 @@ export const groupByYearAndMonth = (dados:any = []) => {
       ...item,
       total: Number(item.total.toFixed(2)),
       totalCost: Number(item.totalCost.toFixed(2)),
-      valuePerMeter: Number(item.valuePerMeter.toFixed(2)),
+      valuePerMeter: Number(item.valuePerMeter.toFixed(2))
     }));
 };

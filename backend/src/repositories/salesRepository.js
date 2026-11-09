@@ -3,6 +3,7 @@
 const { startOfMonth, endOfMonth, startOfYear } = require('date-fns');
 const { executeSelect } = require("../services/ExecuteQueryService");
 const { limitCurrentYear, andCompany } = require("./utils");
+const { productCategoriesEnum } = require('../utils/defaultValues');
 
 const salesMonthDashboard = async (date, isAdm, user, individualCommission, companyId, acc = false) => {
     const start = !acc ? startOfMonth(date).toISOString() : startOfYear(date).toISOString();
@@ -33,10 +34,9 @@ const salesDre = async (date, isAdm, user, companyId, approved = true) => {
                             s.purpose description,
                             SUM(s.value) total, 
                             SUM(s.valueInput) totalCost, 
-                            SUM(s.valuePerMeter) valuePerMeter, 
                             COUNT(s.id) count, 
                             MONTH(s.saleDate) month, YEAR(s.saleDate) year 
-                    FROM sales s 
+                    FROM sales s
                     WHERE s.approved = ${approved} AND YEAR(s.saleDate) = YEAR('${dateString}') ${limitCurrentYear(date, 's.saleDate')}
                     ${isAdm ? andCompany('s', companyId) : andCompany('s', user.companyId)}
                     GROUP BY MONTH (s.saleDate), YEAR(s.saleDate), s.purpose
@@ -50,6 +50,8 @@ const m2Dre = async (date, isAdm, user, companyId) => {
     const dateString = startOfMonth(date).toISOString()
     const query = ` SELECT 	'M2' name, 
                             SUM(sp.amount) total, 
+                            COUNT(s.id) count, 
+                            SUM(s.valuePerMeter) valuePerMeter,
                             MONTH(s.saleDate) month, YEAR(s.saleDate) year
                     FROM saleProducts sp 
                     INNER JOIN sales s ON s.id = sp.saleId 
@@ -57,7 +59,7 @@ const m2Dre = async (date, isAdm, user, companyId) => {
                     INNER JOIN companies c ON c.id = s.companyId 
                     WHERE s.approved = true AND 
                         YEAR(s.saleDate) = YEAR('${dateString}') AND 
-                        p.categoryId = 4 ${limitCurrentYear(date, 's.saleDate')}
+                        p.categoryId = ${productCategoriesEnum.SERVICO_M2} ${limitCurrentYear(date, 's.saleDate')}
                     ${isAdm ? andCompany('s', companyId) : andCompany('s', user.companyId)}
                     GROUP BY MONTH (s.saleDate), YEAR(s.saleDate)
                     ORDER BY YEAR(s.saleDate) DESC, MONTH (s.saleDate) DESC`
@@ -74,7 +76,7 @@ const productsM2 = async (date, isAdm, user, companyId) => {
                     INNER JOIN companies c ON c.id = s.companyId 
                     WHERE s.approved = true AND 
                           s.saleDate BETWEEN '${startOfMonth(date).toISOString()}' AND '${endOfMonth(date).toISOString()}' AND 
-                          p.categoryId = 4 ${isAdm ? andCompany('s', companyId) : andCompany('s', user.companyId)}`
+                          p.categoryId = ${productCategoriesEnum.SERVICO_M2} ${isAdm ? andCompany('s', companyId) : andCompany('s', user.companyId)}`
 
     const result = await executeSelect(query);
     return result

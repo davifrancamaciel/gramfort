@@ -142,12 +142,12 @@ const Detailed: React.FC<PropTypes> = (props) => {
       (item: any) => ({
         ...item,
         total: Number(item.total) / Number(item.count),
-        name: 'Ticket Méd'
+        name: typeDataDreEnum.TICKET_MED
       })
     );
     const tiketmed = mapData(dataTiketmed, typeItemEnum.PRICE);
     const dataValueM2med: Array<DreGrigResult> =
-      salesGroupedpByYearAndMonth.map((item: any) => ({
+      data.m2.map((item: any) => ({
         ...item,
         total: Number(item.valuePerMeter) / Number(item.count),
         name: typeDataDreEnum.PRICE_MED_M2
