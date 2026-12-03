@@ -43,24 +43,7 @@ const SliderMenu: React.FC = (props: any) => {
       }
     }
   };
-  const menuItem = () => {
-    return (
-      checkRouleProfileAccess(groupsUser, roules.products) && (
-        <SubMenu
-          key={`sub-/${appRoutes.products}`}
-          title={'Produtos'}
-          icon={<BarcodeOutlined />}
-        >
-          <Menu.Item key={`/${appRoutes.products}`}>
-            <Link to={`/${appRoutes.products}`}>Lista</Link>
-          </Menu.Item>
-          <Menu.Item key={`/${appRoutes.products}/create`}>
-            <Link to={`/${appRoutes.products}/create`}>Novo</Link>
-          </Menu.Item>
-        </SubMenu>
-      )
-    );
-  };
+
   return (
     <Sider
       width={230}
@@ -77,13 +60,17 @@ const SliderMenu: React.FC = (props: any) => {
         }
         style={{ height: '100%', borderRight: 0 }}
       >
-        <Menu.Item key={'/'} icon={<DashboardOutlined />}>
-          <Link to={'/'}>Dashboard</Link>
-        </Menu.Item>
-
+        <SubMenu key={`sub-/`} title={'Dashboard'} icon={<DashboardOutlined />}>
+          <Menu.Item key={`/`}>
+            <Link to={`/`}>Mensal</Link>
+          </Menu.Item>
+          <Menu.Item key={`/${appRoutes.dashboardYear}`}>
+            <Link to={`/${appRoutes.dashboardYear}`}>Anual</Link>
+          </Menu.Item>
+        </SubMenu>
         {checkRouleProfileAccess(groupsUser, roules.sales) && (
-          <Menu.Item key={'/dre'} icon={<LineChartOutlined />}>
-            <Link to={'/dre'}>DRE</Link>
+          <Menu.Item key={`/${appRoutes.dre}`} icon={<LineChartOutlined />}>
+            <Link to={`/${appRoutes.dre}`}>DRE</Link>
           </Menu.Item>
         )}
         {checkRouleProfileAccess(groupsUser, roules.expenses) && (

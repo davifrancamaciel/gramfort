@@ -146,12 +146,11 @@ const Detailed: React.FC<PropTypes> = (props) => {
       })
     );
     const tiketmed = mapData(dataTiketmed, typeItemEnum.PRICE);
-    const dataValueM2med: Array<DreGrigResult> =
-      data.m2.map((item: any) => ({
-        ...item,
-        total: Number(item.valuePerMeter) / Number(item.count),
-        name: typeDataDreEnum.PRICE_MED_M2
-      }));
+    const dataValueM2med: Array<DreGrigResult> = data.m2.map((item: any) => ({
+      ...item,
+      total: Number(item.valuePerMeter) / Number(item.count),
+      name: typeDataDreEnum.PRICE_MED_M2
+    }));
     const valueM2med = mapData(dataValueM2med, typeItemEnum.PRICE);
     //#endregion
 
@@ -269,7 +268,8 @@ const Detailed: React.FC<PropTypes> = (props) => {
       dataExpensesDetailsYesMarketingFiltered.map((item: DreTotals) => ({
         ...item,
         total: Number(item.total) * -1,
-        name: item.description ? item.description.split('(')[0] : item.name
+        name: item.description ? item.description.split('(')[0] : item.name,
+        description: item.description
       }));
 
     const expensesYesMarketingDetail = mapData(
@@ -368,7 +368,7 @@ const Detailed: React.FC<PropTypes> = (props) => {
     }));
     const box = mapData(dataBox, typeItemEnum.PRICE);
     //#endregion
-    
+
     return [
       ...faturamentoBruto,
       ...blank,

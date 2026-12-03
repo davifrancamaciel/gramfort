@@ -18,6 +18,7 @@ import { DataType } from '@/pages/Sale/interfaces';
 import Action from 'components/Action';
 import { checkRouleProfileAccess } from 'utils/checkRouleProfileAccess';
 import { Link } from 'react-router-dom';
+import { arrayTypeApplication } from 'utils';
 
 const List: React.FC = () => {
   const { companies, userAuthenticated } = useAppContext();
@@ -251,6 +252,15 @@ const List: React.FC = () => {
             />
           </Col>
         </ShowByRoule>
+        <Col lg={8} md={8} sm={12} xs={12}>
+          <Select
+            required={true}
+            label={'Tipo'}
+            options={arrayTypeApplication}
+            value={state.type}
+            onChange={(type) => dispatch({ type })}
+          />
+        </Col>
       </PanelFilter>
       <GridList
         size="small"

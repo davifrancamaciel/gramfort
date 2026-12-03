@@ -50,4 +50,9 @@ const productCategoriesEnum = {
     SERVICO_M2: 4
 };
 
-module.exports = { roules, cognito, companyIdDefault, userType, linkServices, pathRoutes, productCategoriesEnum }
+const typeSearchEnum = {
+    MONTH: 'MONTH',
+    YEAR: 'YEAR'
+};
+
+module.exports = { roules, cognito, companyIdDefault, userType, linkServices, pathRoutes, productCategoriesEnum, typeSearchEnum }

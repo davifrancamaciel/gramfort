@@ -556,6 +556,7 @@ const CreateEdit: React.FC = (props: any) => {
                   <Col lg={6} md={8} sm={12} xs={24}>
                     <Switch
                       label={'Proposta aprovada'}
+                      description='Quando uma proposta/contrato é aprovado, automaticamente a venda é criada'
                       title="Sim / Não"
                       checked={state.approved}
                       checkedChildren="Não"

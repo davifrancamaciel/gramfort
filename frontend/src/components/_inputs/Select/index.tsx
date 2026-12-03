@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Select, Typography, SelectProps } from 'antd';
+import { Select, SelectProps } from 'antd';
 import { IOptions } from 'utils/commonInterfaces';
 import api from 'services/api-aws-amplify';
-import Required from '../Required';
+import Label from '../Label';
 
 const { Option } = Select;
 
@@ -23,6 +23,7 @@ interface PropTypes extends SelectProps<any> {
   url?: string;
   data?: any;
   required?: boolean;
+  description?: string;
   setcallback?: (options: IOptions[]) => void;
 }
 
@@ -60,9 +61,11 @@ const SelectCustom: React.FC<PropTypes> = (props) => {
   return (
     <>
       {props.label && (
-        <Typography.Title level={5} style={{ marginBottom: 0 }}>
-          {props.label} {props.required ? <Required /> : ' '}
-        </Typography.Title>
+        <Label
+          label={props.label}
+          description={props.description}
+          required={props.required}
+        />
       )}
       <Select loading={loading} {...PropsSelect} {...props}>
         {options.map((i: IOptions, index) => (

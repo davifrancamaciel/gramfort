@@ -3,7 +3,7 @@ import { format, subMonths, addMonths, addYears, subYears } from 'date-fns';
 import pt from 'date-fns/locale/pt';
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
 
-import { roules } from 'utils/defaultValues';
+import { roules, typeSearchEnum } from 'utils/defaultValues';
 import { useAppContext } from 'hooks/contextLib';
 
 import { formatDateEn } from 'utils/formatDate';
@@ -19,13 +19,13 @@ import { currency } from 'utils';
 interface PropTypes {
   state: any;
   setState: (state: any) => void;
-  type?: 'MONTH' | 'YEAR';
+  type?: string;
 }
 
 const FastFilter: React.FC<PropTypes> = ({
   state,
   setState,
-  type = 'MONTH'
+  type = typeSearchEnum.MONTH
 }) => {
   const {
     companies,
@@ -41,7 +41,7 @@ const FastFilter: React.FC<PropTypes> = ({
   const [date, setDate] = useState(queryDate);
   const [groups, setGroups] = useState<string[]>([]);
 
-  const formatByType = type === 'MONTH' ? "MMMM 'de' yyyy" : 'yyyy';
+  const formatByType = type === typeSearchEnum.MONTH ? "MMMM 'de' yyyy" : 'yyyy';
   const dateFormated = useMemo(
     () => format(date, formatByType, { locale: pt }),
     [date]
@@ -72,13 +72,13 @@ const FastFilter: React.FC<PropTypes> = ({
   }, [state.companyId]);
 
   const handlePrevMonth = () => {
-    if (type === 'MONTH') setDate(subMonths(date, 1));
-    if (type === 'YEAR') setDate(subYears(date, 1));
+    if (type === typeSearchEnum.MONTH) setDate(subMonths(date, 1));
+    if (type === typeSearchEnum.YEAR) setDate(subYears(date, 1));
   };
 
   const handleNextMonth = () => {
-    if (type === 'MONTH') setDate(addMonths(date, 1));
-    if (type === 'YEAR') setDate(addYears(date, 1));
+    if (type === typeSearchEnum.MONTH) setDate(addMonths(date, 1));
+    if (type === typeSearchEnum.YEAR) setDate(addYears(date, 1));
   };
 
   return (

@@ -6,7 +6,7 @@ const Expense = require('../../models/Expense')(db.sequelize, db.Sequelize);
 const { handlerResponse, handlerErrResponse } = require("../../utils/handleResponse");
 const { getUser, checkRouleProfileAccess } = require("../../services/UserService");
 const { executeSelect, executeUpdate } = require("../../services/ExecuteQueryService");
-const { roules } = require("../../utils/defaultValues");
+const { roules, typeSearchEnum } = require("../../utils/defaultValues");
 const salesRepository = require('../../repositories/salesRepository')
 const expensesRepository = require('../../repositories/expensesRepository')
 const { formatDate } = require("../../utils/formatDate");
@@ -38,19 +38,25 @@ module.exports.cards = async (event, context) => {
         const { queryStringParameters } = event
         if (queryStringParameters && queryStringParameters.dateReference)
             date = new Date(queryStringParameters.dateReference)
-        let { companyId } = queryStringParameters;
+        let { companyId, type } = queryStringParameters;
         if (isAdm && !companyId)
             companyId = await getCompaniesIdsMap(user);
 
         if (checkRouleProfileAccess(user.groups, roules.sales)) {
-            data.sales = await salesRepository.salesMonthDashboard(date, isAdm, user, false, companyId);
-            data.salesAcc = await salesRepository.salesMonthDashboard(date, isAdm, user, false, companyId, true);
+            data.sales = await salesRepository.salesPeriodDashboard(date, isAdm, user, companyId, type);
+            if (type === typeSearchEnum.MONTH)
+                data.salesAcc = await salesRepository.salesPeriodDashboard(date, isAdm, user, companyId, typeSearchEnum.YEAR);
+            if (type === typeSearchEnum.YEAR)
+                data.salesAcc = data.sales;
         }
 
         if (checkRouleProfileAccess(user.groups, roules.expenses)) {
-            data.expenses = await expensesRepository.expensesMonthDash(date, isAdm, user, companyId);
-            data.expensesByType = await expensesRepository.expensesMonthByTypeDash(date, isAdm, user, companyId);
-            data.expensesByTypeAcc = await expensesRepository.expensesMonthByTypeDash(date, isAdm, user, companyId, true);
+            data.expenses = await expensesRepository.expensesMonthDash(date, isAdm, user, companyId, type);
+            data.expensesByType = await expensesRepository.expensesMonthByTypeDash(date, isAdm, user, companyId, type);
+            if (type === typeSearchEnum.MONTH)
+                data.expensesByTypeAcc = await expensesRepository.expensesMonthByTypeDash(date, isAdm, user, companyId, typeSearchEnum.YEAR);
+            if (type === typeSearchEnum.YEAR)
+                data.expensesByTypeAcc = data.expensesByType;
         }
 
         return handlerResponse(200, data)

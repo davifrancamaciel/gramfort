@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Input, Typography, InputProps, Tooltip } from 'antd';
+import { Input, InputProps } from 'antd';
 import CharLimit from '../CharLimit';
-import Required from '../Required';
+import Label from '../Label';
 interface PropTypes extends InputProps {
   label?: string;
-  tooltip?: string;
+  description?: string;
 }
 
 const InputCustom: React.FC<PropTypes> = (props) => {
@@ -20,21 +20,23 @@ const InputCustom: React.FC<PropTypes> = (props) => {
   }, [props.value]);
 
   return (
-    <Tooltip title={props.tooltip}>
+    <>
       {props.label && (
-        <Typography.Title level={5} style={{ marginBottom: 0 }}>
-          {props.label}
-          {props.required ? <Required /> : ' '}
+        <Label
+          label={props.label}
+          description={props.description}
+          required={props.required}
+        >
           {props.maxLength && (
             <CharLimit
               maxLength={props.maxLength}
               length={Number(value?.toString().length)}
             />
           )}
-        </Typography.Title>
+        </Label>
       )}
       <Input allowClear value={value} {...props} />
-    </Tooltip>
+    </>
   );
 };
 

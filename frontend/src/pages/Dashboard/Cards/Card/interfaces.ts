@@ -8,6 +8,7 @@ export interface CardPropTypes {
   color?: string;
   icon?: any;
   subText?: string;
+  description?: string;
 }
 export interface CardsResult {
   sales: {

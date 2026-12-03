@@ -129,6 +129,7 @@ const CreateEdit: React.FC = (props: any) => {
           <Col lg={6} md={12} sm={24} xs={24}>
             <Select
               label={'Categoria'}
+              description={`Produtos com categoria SERVICO e SERVICO M2 aparecem em Produtos da venda \n CUSTO aparecem em Relação de custos na venda`}
               url={`${apiRoutes.categories}/all`}
               value={state.categoryId}
               onChange={(categoryId) => dispatch({ categoryId })}
@@ -203,6 +204,7 @@ const CreateEdit: React.FC = (props: any) => {
               <Col lg={6} md={12} sm={24} xs={24}>
                 <Input
                   label={'M2 por tanque'}
+                  description={`Este valor vem preenchido automaticamente conforme configutação mas pode ser alterado`}
                   type={'number'}
                   placeholder="15"
                   value={state.m2PerTank}

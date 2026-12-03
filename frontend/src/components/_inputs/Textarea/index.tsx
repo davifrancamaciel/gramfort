@@ -1,13 +1,14 @@
-import React, { ChangeEvent, useEffect, useRef, useState } from 'react';
-import { Input, Typography } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Input } from 'antd';
 import CharLimit from '../CharLimit';
 import { TextAreaProps } from 'antd/lib/input/TextArea';
-import Required from '../Required';
+import Label from '../Label';
 
 const { TextArea } = Input;
 
 interface PropTypes extends TextAreaProps {
   label: string;
+  description?: string;
 }
 
 const TextareaCustom: React.FC<PropTypes> = (props) => {
@@ -25,16 +26,18 @@ const TextareaCustom: React.FC<PropTypes> = (props) => {
   return (
     <>
       {props.label && (
-        <Typography.Title level={5} style={{ marginBottom: 0 }}>
-          {props.label}
-          {props.required ? <Required /> : ' '}
+        <Label
+          label={props.label}
+          description={props.description}
+          required={props.required}
+        >
           {props.maxLength && (
             <CharLimit
               maxLength={props.maxLength}
               length={Number(value?.toString().length)}
             />
           )}
-        </Typography.Title>
+        </Label>
       )}
       <TextArea
         rows={props.rows ? props.rows : 4}

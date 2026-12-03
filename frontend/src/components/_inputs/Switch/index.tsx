@@ -1,20 +1,22 @@
 import React from 'react';
-import { Switch as SwitchAnt, Typography, SwitchProps, Tooltip } from 'antd';
+import { Switch as SwitchAnt, SwitchProps, Tooltip } from 'antd';
+import Label from '../Label';
 
 interface PropTypes extends SwitchProps {
   label?: string;
   title: string;
   tooltip?: string;
+  description?: string;
 }
 
 const Switch: React.FC<PropTypes> = (props) => (
   <>
     {props.label && (
-      <Tooltip title={props.tooltip}>
-        <Typography.Title level={5} style={{ marginBottom: 0 }}>
-          {props.label}
-        </Typography.Title>
-      </Tooltip>
+      <Label
+        label={props.label}
+        description={props.tooltip || props.description}
+        required={false}
+      />
     )}
     <Tooltip title={props.title}>
       <SwitchAnt defaultChecked {...props} />

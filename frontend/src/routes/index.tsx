@@ -50,7 +50,8 @@ const routesArray: IRouteProps[] = [
   { path: '/forgot-password', component: Forgot, isPrivate: false },
   { path: '/change-password', component: ChangePassword },
   { path: '/', component: Dashboard },
-  { path: '/dre', component: Dre, roule: roules.sales },
+  { path: `/${appRoutes.dashboardYear}`, component: Dashboard },
+  { path: `/${appRoutes.dre}`, component: Dre, roule: roules.sales },
   { path: `/${appRoutes.users}`, component: UserList, roule: roules.users },
   {
     path: `/${appRoutes.users}/create`,

@@ -12,6 +12,7 @@ import { arrayMonth } from 'pages/User/utils';
 import { IOptions } from 'utils/commonInterfaces';
 import TableAverage from '../TableAverage';
 import { formatTableValue } from '../utils';
+import Popover from 'components/_inputs/Popover';
 
 const Table: React.FC<DreTableProps> = (props) => {
   const getColls = (title: string) => {
@@ -51,14 +52,32 @@ const Table: React.FC<DreTableProps> = (props) => {
                 color: item.style.color
               }}
             >
-              <td>{getNameTypeData(item.name)}</td>
+              <td>
+                <Popover
+                  title={getNameTypeData(item.name)}
+                  description={item.description}
+                >
+                  {getNameTypeData(item.name)}
+                </Popover>
+              </td>
               {item.type === typeItemEnum.TEXT && (
                 <td colSpan={item.type !== typeItemEnum.TEXT ? 1 : 13}></td>
               )}
 
               {item.type !== typeItemEnum.TEXT && (
                 <>
-                  <td>{formatTableValue(item.type, item.acc)}</td>
+                  <td>
+                    <Popover
+                      title={getNameTypeData(item.name)}
+                      description={
+                        item.descriptionAcc
+                          ? item.descriptionAcc
+                          : item.description
+                      }
+                    >
+                      {formatTableValue(item.type, item.acc)}
+                    </Popover>
+                  </td>
                   <td>{formatTableValue(item.type, item.month1)}</td>
                   <td>{formatTableValue(item.type, item.month2)}</td>
                   <td>{formatTableValue(item.type, item.month3)}</td>

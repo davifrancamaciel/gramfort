@@ -1,10 +1,9 @@
 "use strict";
 
-const { startOfYear, startOfMonth, endOfMonth } = require('date-fns');
+const { startOfYear, startOfMonth } = require('date-fns');
 const { executeSelect } = require("../services/ExecuteQueryService");
-const { limitCurrentYear, andCompany } = require("./utils");
-
-
+const { limitCurrentYear, andCompany, getDateStart, getDateEnd } = require("./utils");
+const { typeSearchEnum } = require('../utils/defaultValues');
 
 const where = (paymentDateStart, paymentDateEnd, isAdm, user, title, expenseTypeId, companyId) => {
 
@@ -35,11 +34,13 @@ const expensesMonthByType = async (paymentDateStart, paymentDateEnd, isAdm, user
     return result;
 }
 
-const expensesMonthDash = async (date, isAdm, user, companyId) => {
+const expensesMonthDash = async (date, isAdm, user, companyId, type = typeSearchEnum.MONTH) => {
+    const start = getDateStart(date, type);
+    const end = getDateEnd(date, type);
 
     const query = ` SELECT COUNT(e.id) count, SUM(e.value) totalValueMonth, e.paidOut FROM expenses e 
                     LEFT JOIN expenseTypes t ON t.id = e.expenseTypeId 
-                    WHERE e.paymentDate BETWEEN '${startOfMonth(date).toISOString()}' AND '${endOfMonth(date).toISOString()}' 
+                    WHERE e.paymentDate BETWEEN '${start}' AND '${end}' 
                     AND e.saleId IS NULL ${isAdm ? andCompany('e', companyId) : andCompany('e', user.companyId)}
                     GROUP BY e.paidOut`
 
@@ -47,11 +48,13 @@ const expensesMonthDash = async (date, isAdm, user, companyId) => {
     return result
 }
 
-const expensesMonthByTypeDash = async (date, isAdm, user, companyId, acc = false) => {
-    const start = !acc ? startOfMonth(date).toISOString() : startOfYear(date).toISOString();
+const expensesMonthByTypeDash = async (date, isAdm, user, companyId, type = typeSearchEnum.MONTH) => {
+    const start = getDateStart(date, type);
+    const end = getDateEnd(date, type);
+
     const query = ` SELECT COUNT(e.id) count, SUM(e.value) totalValueMonth, t.name, t.id FROM expenses e 
                     LEFT JOIN expenseTypes t ON t.id = e.expenseTypeId 
-                    WHERE e.paymentDate BETWEEN '${start}' AND '${endOfMonth(date).toISOString()}' 
+                    WHERE e.paymentDate BETWEEN '${start}' AND '${end}' 
                     AND e.saleId IS NULL ${isAdm ? andCompany('e', companyId) : andCompany('e', user.companyId)}
                     GROUP BY e.expenseTypeId`
 

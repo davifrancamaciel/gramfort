@@ -30,7 +30,7 @@ const list = async (event, context) => {
         const whereStatementClients = {};
 
         if (event.queryStringParameters) {
-            const { id, userName, saleId, clientName, dateStart, dateEnd, companyId } = event.queryStringParameters
+            const { id, userName, saleId, clientName, dateStart, dateEnd, companyId, type } = event.queryStringParameters
 
             if (checkRouleProfileAccess(user.groups, roules.administrator)) {
                 const ids = await getCompaniesIds(user);
@@ -40,6 +40,7 @@ const list = async (event, context) => {
             if (companyId) whereStatement.companyId = companyId;
             if (saleId) whereStatement.saleId = Number(saleId);
             if (id) whereStatement.id = id;
+            if (type) whereStatement.type = type;
 
             if (userName)
                 whereStatementUsers.name = { [Op.like]: `%${userName}%` }

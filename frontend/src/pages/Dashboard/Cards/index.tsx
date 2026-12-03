@@ -18,8 +18,10 @@ import {
 } from './Card/interfaces';
 import {
   arrayExpensesTypesEnum,
+  arrayReaplicacoes,
   roules,
-  systemColors
+  systemColors,
+  typeSearchEnum
 } from 'utils/defaultValues';
 import { useAppContext } from 'hooks/contextLib';
 
@@ -51,6 +53,12 @@ const arrayFilter = arrayExpensesTypesEnum.filter(
   (x: number) => !arrayExpenses.includes(x)
 );
 
+const getType = () => {
+  if (window.location.pathname.includes(appRoutes.dashboardYear))
+    return typeSearchEnum.YEAR;
+  return typeSearchEnum.MONTH;
+};
+
 const Cards: React.FC = () => {
   const { userAuthenticated } = useAppContext();
   const [groups, setGroups] = useState<string[]>([]);
@@ -73,6 +81,9 @@ const Cards: React.FC = () => {
     {} as CardValues
   );
   const [impostos, setImpostos] = useState<CardValues>({} as CardValues);
+  const [reaplicacoes, setReaplicacoes] = useState<CardValues>(
+    {} as CardValues
+  );
   const [cashWithdrawal, setCashWithdrawal] = useState<CardValues>(
     {} as CardValues
   );
@@ -112,7 +123,6 @@ const Cards: React.FC = () => {
       true
     );
     setInputPayOut(_inputPayOut);
-    console.log('cardsStatic', cardsStatic);
   }, [cardsStatic]);
 
   useEffect(() => {
@@ -146,6 +156,13 @@ const Cards: React.FC = () => {
       true
     );
     setImpostos(_impostos);
+
+    const _reaplicacoes = getValueExpensesByTypes(
+      cards?.expensesByType,
+      arrayReaplicacoes,
+      true
+    );
+    setReaplicacoes(_reaplicacoes);
 
     const _marketingAcc = getValueExpensesByTypes(
       cards?.expensesByType,
@@ -198,7 +215,10 @@ const Cards: React.FC = () => {
       const url = `${apiRoutes.dashboard}/cards?companyId=${
         companyId ? companyId : ''
       }`;
-      const resp = await api.get(url, { dateReference: date.toISOString() });
+      const resp = await api.get(url, {
+        dateReference: date.toISOString(),
+        type: getType()
+      });
 
       resp?.data && setCards(resp?.data);
 
@@ -228,18 +248,10 @@ const Cards: React.FC = () => {
       text: `Faturamento (${cards?.sales.count!})`,
       subText: `Vendas e visitas`,
       icon: <ArrowDownOutlined />,
-      url: `${appRoutes.sales}?_date=${dateEn}`
-    } as CardPropTypes;
-  };
-
-  const handleCardVisitsMonth = (cards: CardsResult) => {
-    return {
-      loading,
-      value: formatPrice(cards.sales.totalValueVisitsMonth),
-      color: systemColors.GREEN,
-      text: `Visitas (${cards.sales.countVisis!})`,
-      icon: <ArrowDownOutlined />,
-      url: `${appRoutes.visits}?_date=${dateEn}`
+      url: `${appRoutes.sales}?_date=${dateEn}`,
+      description: `Faturamento no período, considerando vendas e visitas. \n Valor total de vendas: ${formatPrice(cards?.sales.totalValueMonth!)} e valor total de visitas: ${formatPrice(
+        cards?.sales.totalValueVisitsMonth!
+      )}`
     } as CardPropTypes;
   };
 
@@ -254,7 +266,8 @@ const Cards: React.FC = () => {
       subText: `(${getPercent(
         cards?.sales.totalValueInputMonth!,
         faturamento
-      )}% da venda)`
+      )}% da venda)`,
+      description: `Custos em vendas no período, considerando apenas os items informados na sessão Relação de custos em vendas`
     } as CardPropTypes;
   };
 
@@ -265,7 +278,10 @@ const Cards: React.FC = () => {
       color: systemColors.BLUE,
       text: `Saldo bruto`,
       icon: <DollarOutlined />,
-      url: `${appRoutes.sales}?_date=${dateEn}`
+      url: `${appRoutes.sales}?_date=${dateEn}`,
+      description: `Saldo bruto no período, considerando faturamento menos custos em vendas. \n Valor total de faturamento: ${formatPrice(faturamento)} e valor total de custos em vendas: ${formatPrice(
+        cards?.sales.totalValueInputMonth!
+      )}`
     } as CardPropTypes;
   };
 
@@ -290,11 +306,10 @@ const Cards: React.FC = () => {
 
   return (
     <>
-      <FastFilter state={state} setState={setState} />
+      <FastFilter state={state} setState={setState} type={getType()} />
       <Header>
         {Boolean(checkRouleProfileAccess(groups, roules.sales)) && (
           <>
-            {/* <Card {...handleCardVisitsMonth(cards)} /> */}
             <Card {...handleCardSaleMonth(cards)} />
             <Card {...handleCardSaleInputMonth(cards)} />
             <Card {...handleCardFaturamentotMonth(cards)} />
@@ -310,6 +325,7 @@ const Cards: React.FC = () => {
             url={`${appRoutes.expenses}?_date=${dateEn}${getParameter(
               arrayFilter
             )}`}
+            description={`Total de despesas no período, considerando todos os tipos de despesas, \n exceto os tipos INSUMOS, INVESTIMENTOS e RETIRADAS. `}
           />
         )}
         {Boolean(checkRouleProfileAccess(groups, roules.sales)) && (
@@ -322,6 +338,9 @@ const Cards: React.FC = () => {
               subText={`Lucratividade ${getPercent(liquido, faturamento)}%`}
               icon={<DollarOutlined />}
               url={`${appRoutes.sales}?_date=${dateEn}`}
+              description={`Lucro líquido no período, considerando faturamento menos custos em vendas e despesas. \n Valor total de faturamento: ${formatPrice(faturamento)}, valor total de custos em vendas: ${formatPrice(
+                cards?.sales.totalValueInputMonth!
+              )} e valor total de despesas: ${formatPrice(expenses.totalValueMonth)}`}
             />
             <Card
               loading={loading}
@@ -331,6 +350,7 @@ const Cards: React.FC = () => {
               icon={<RiseOutlined />}
               subText={`impostos (${formatPrice(impostos.totalValueMonth)})`}
               url={`${appRoutes.sales}?_date=${dateEn}`}
+              description={`Ebitda no período, considerando lucro líquido mais impostos. \n Valor total de lucro líquido: ${formatPrice(liquido)} e valor total de impostos: ${formatPrice(impostos.totalValueMonth)}`}
             />
           </>
         )}
@@ -350,6 +370,7 @@ const Cards: React.FC = () => {
               })`}
               icon={<ArrowUpOutlined />}
               url={`${appRoutes.expenses}?_date=${dateEn}`}
+              description="Total de todas a despesas pagas e não pagas"
             />
             <Card
               loading={loading}
@@ -358,6 +379,7 @@ const Cards: React.FC = () => {
               text={`PAGO (${expensePaidOutYes.count})`}
               icon={<CheckOutlined />}
               url={`${appRoutes.expenses}?_date=${dateEn}&paidOut=true`}
+              description="Total de despessas pagas"
             />
             <Card
               loading={loading}
@@ -366,6 +388,7 @@ const Cards: React.FC = () => {
               text={`A PAGAR (${expensePaidOutNo.count})`}
               icon={<WarningOutlined />}
               url={`${appRoutes.expenses}?_date=${dateEn}&paidOut=false`}
+              description="Total de despesas não pagas"
             />
 
             <Card
@@ -384,6 +407,7 @@ const Cards: React.FC = () => {
               url={`${appRoutes.expenses}?_date=${dateEn}${getParameter(
                 arrayMarketing
               )}`}
+              description={`Total de despesas de marketing no período, considerando todos os tipos de despesas de marketing. \n MKT, TPAGO, MOFF, EVENT e MPUB \n Valor total de despesas de marketing: ${formatPrice(marketing.totalValueMonth)} \n Percentual do faturamento no período: ${getPercent(marketing.totalValueMonth, faturamento)}% \n Percentual do faturamento no ano: ${getPercent(marketingAcc.totalValueMonth, faturamentoAcc)}% `}
             />
             <Card
               loading={loading}
@@ -394,6 +418,7 @@ const Cards: React.FC = () => {
               url={`${appRoutes.expenses}?_date=${dateEn}${getParameter(
                 arrayImpostos
               )}`}
+              description={`Total de impostos no período, considerando todos os tipos de impostos. \n IMPOSTOS, SIMPL, MOFF, FGTS, DARF, iOUTR e ISS \n Valor total de impostos: ${formatPrice(impostos.totalValueMonth)}`}
             />
             <Card
               loading={loading}
@@ -404,6 +429,7 @@ const Cards: React.FC = () => {
               url={`${appRoutes.expenses}?_date=${dateEn}${getParameter(
                 arrayInvestment
               )}`}
+              description={`Total de investimentos no período, considerando todos os tipos de investimentos. \n Valor total de investimentos: ${formatPrice(investment.totalValueMonth)}`}
             />
             <Card
               loading={loading}
@@ -414,6 +440,7 @@ const Cards: React.FC = () => {
               url={`${appRoutes.expenses}?_date=${dateEn}${getParameter(
                 arrayInput
               )}`}
+              description={`Total de despesas/pagamentos de insumos no período. \n Valor total de insumos: ${formatPrice(input.totalValueMonth)}`}
             />
 
             <Card
@@ -425,6 +452,32 @@ const Cards: React.FC = () => {
               url={`${appRoutes.expenses}?_date=${dateEn}${getParameter(
                 arrayCashWithdrawal
               )}`}
+              description={`Total de retiradas no período, considerando todos os tipos de retiradas. \n Valor total de retiradas: ${formatPrice(cashWithdrawal.totalValueMonth)}`}
+            />
+            <Card
+              loading={loading}
+              value={formatPrice(
+                faturamento / cards?.sales.totalValueInputMonth!
+              )}
+              color={systemColors.LIGHT_GREY}
+              text={`MARKUP`}
+              subText={`CUSTO VENDA`}
+              icon={<ArrowUpOutlined />}
+              url={`${appRoutes.sales}?_date=${dateEn}`}
+              description={`Markup no período, considerando faturamento dividido pelos custos em vendas. \n Valor total de faturamento: ${formatPrice(faturamento)} e valor total de custos em vendas: ${formatPrice(
+                cards?.sales.totalValueInputMonth!
+              )}`}
+            />
+            <Card
+              loading={loading}
+              value={`${getPercent(reaplicacoes.totalValueMonth!, faturamento)}%`}
+              color={systemColors.LIGHT_GREY}
+              text={`TAXA DE REAPLICAÇÃO`}
+              icon={<ArrowUpOutlined />}
+              url={`${appRoutes.sales}?_date=${dateEn}`}
+              description={`Taxa de reaplicação no período, considerando a soma das despesas de reaplicação dividido pelo faturamento. \n Valor total de reaplicação: ${formatPrice(reaplicacoes.totalValueMonth!)} e valor total de faturamento: ${formatPrice(
+                faturamento
+              )}\n Formula: (${formatPrice(reaplicacoes.totalValueMonth!)} / ${formatPrice(faturamento)}) * 100`}
             />
           </>
         )}
@@ -437,6 +490,11 @@ const Cards: React.FC = () => {
             text={`SALDO CAIXA`}
             icon={<DollarOutlined />}
             url={`${appRoutes.sales}?_date=${dateEn}`}
+            description={`Saldo de caixa no período, considerando faturamento menos custos em vendas, despesas, insumos e investimentos. \n Valor total de faturamento: ${formatPrice(faturamento)}, \n Valor total de custos em vendas: ${formatPrice(
+              cards?.sales.totalValueInputMonth!
+            )}, \n Valor total de despesas: ${formatPrice(expenses.totalValueMonth)}, \n Valor total de insumos: ${formatPrice(input.totalValueMonth)}, \n Valor total de investimentos: ${formatPrice(
+              investment.totalValueMonth
+            )}`}
           />
         )}
         {Boolean(checkRouleProfileAccess(groups, roules.expenses)) && (
@@ -449,6 +507,7 @@ const Cards: React.FC = () => {
             url={`${appRoutes.expenses}?_date=${dateEn}${getParameter(
               arrayInput
             )}&paidOut=false`}
+            description={`Total de despesas/pagamentos de insumos a pagar no período e futuros`}
           />
         )}
       </Header>
@@ -463,6 +522,7 @@ const Cards: React.FC = () => {
               icon={<MediumOutlined />}
               subText={`(${cards?.sales.tanksApplied!} tanques)`}
               url={`${appRoutes.sales}?_date=${dateEn}`}
+              description={`Total de M2 em vendas no periodo \n quantidade total de tanques aplicados no periodo`}
             />
             <Card
               loading={loading}
@@ -475,6 +535,7 @@ const Cards: React.FC = () => {
               subText={`${cards.sales.satisfactionCount} avaliações`}
               icon={<LikeOutlined />}
               url={`${appRoutes.sales}?_date=${dateEn}`}
+              description={`Índice de satisfação dos clientes em todas a vendas avaliadas`}
             />
           </>
         )}

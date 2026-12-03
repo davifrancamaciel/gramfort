@@ -1,5 +1,6 @@
 import { systemColors } from 'utils/defaultValues';
 import {
+  arrayDescription,
   DreGrigResult,
   DreTotals,
   LineStyle,
@@ -24,7 +25,6 @@ export const getStyle = (name: string): LineStyle => {
     case typeDataDreEnum.INVESTIMENTOS:
     case typeDataDreEnum.RETIRADAS:
     case typeDataDreEnum.PGTO_INSUMO:
-    case typeDataDreEnum.MARKETING:
       return { backGround: systemColors.LIGHT_PINK, color: '#000' };
     case typeDataDreEnum.BLANK:
       return { backGround: '#fff', color: '#fff' };
@@ -35,6 +35,7 @@ export const getStyle = (name: string): LineStyle => {
     case typeDataDreEnum.INDICADORES_OP:
     case typeDataDreEnum.DESPESAS_OP:
     case typeDataDreEnum.PGTO_ADICIONAIS:
+    case typeDataDreEnum.MARKETING:
       return { backGround: systemColors.DARK_BLUE, color: '#fff' };
     default:
       return { backGround: '#f2f1f1', color: '#000' };
@@ -86,9 +87,15 @@ const createObjGrid = (
   arrayGroup: Array<DreTotals>,
   type: string
 ): DreGrigResult => {
+  const descriptions = getDescription(arrayGroup[0].name);
+  const description = descriptions?.description
+    ? descriptions?.description
+    : arrayGroup[0].description;
   const item: DreGrigResult = {
     type: type,
     name: arrayGroup[0].name,
+    description: description,
+    descriptionAcc: descriptions?.descriptionAcc,
     style: getStyle(arrayGroup[0].name),
     acc: `${getValueAcc(arrayGroup)}`,
     month1: formatValue(arrayGroup, 1),
@@ -126,8 +133,12 @@ export const getPercentLine = (
     return '';
   };
 
+  const descriptions = getDescription(name);
+
   let item = {
     name: name,
+    description: descriptions?.description,
+    descriptionAcc: descriptions?.descriptionAcc,
     month1: getPercentFormatted(first.month1, second.month1),
     month2: getPercentFormatted(first.month2, second.month2),
     month3: getPercentFormatted(first.month3, second.month3),
@@ -175,8 +186,8 @@ export const getDivider = (selectedYear: number) => {
 const getValueAcc = (arrayGroup: Array<DreTotals>) => {
   const value = sum(arrayGroup);
   const name = arrayGroup[0].name;
-  const array = [typeDataDreEnum.PRICE_MED_M2, typeDataDreEnum.TICKET_MED];
-  if (array.includes(name)) {
+  const arrayMedia = [typeDataDreEnum.PRICE_MED_M2, typeDataDreEnum.TICKET_MED];
+  if (arrayMedia.includes(name)) {
     const divider = getDivider(arrayGroup[0].year);
     return (value / divider).toFixed(2);
   }
@@ -217,4 +228,9 @@ export const groupByYearAndMonth = (dados: any = []) => {
       totalCost: Number(item.totalCost.toFixed(2)),
       valuePerMeter: Number(item.valuePerMeter.toFixed(2))
     }));
+};
+
+const getDescription = (name: string) => {
+  const description = arrayDescription.find((item) => item.name === name);
+  return description;
 };

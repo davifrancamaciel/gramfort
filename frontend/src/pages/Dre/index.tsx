@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 import api from 'services/api-aws-amplify';
-import { apiRoutes } from 'utils/defaultValues';
+import { apiRoutes, typeSearchEnum } from 'utils/defaultValues';
 
 import FastFilter from 'components/FastFilter';
 import { Filter, initialState } from '../Dashboard/Cards/interfaces';
@@ -92,7 +92,11 @@ const Dre: React.FC = () => {
 
   return (
     <div>
-      <FastFilter state={state} setState={setState} type={'YEAR'} />
+      <FastFilter
+        state={state}
+        setState={setState}
+        type={typeSearchEnum.YEAR}
+      />
       <Row style={{ width: '100%', marginTop: '30px' }}>
         <Col lg={24} md={24} sm={24} xs={24}>
           <Card

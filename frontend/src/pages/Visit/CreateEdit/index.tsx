@@ -217,6 +217,7 @@ const CreateEdit: React.FC = (props: any) => {
       <Col lg={3} md={4} sm={6} xs={24}>
         <Switch
           label={'Contrato'}
+          description={'Quando um contrato é criado com esta visita selecionada, o campo muda para sim'}
           title="Não / Sim"
           checked={state.proposal}
           checkedChildren="Sim"
@@ -227,6 +228,7 @@ const CreateEdit: React.FC = (props: any) => {
       <Col lg={12} md={12} sm={6} xs={24}>
         <Switch
           label={'Venda'}
+          description={'Quando uma venda é criada ou um contrato é aprovado com esta visita selecionada, o campo muda para sim'}
           title="Não / Sim"
           checked={state.sale}
           checkedChildren="Sim"

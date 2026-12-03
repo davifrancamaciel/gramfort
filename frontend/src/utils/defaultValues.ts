@@ -1,4 +1,3 @@
-import { de } from 'date-fns/locale';
 import { IOptions } from './commonInterfaces';
 
 export const systemColors = {
@@ -16,6 +15,11 @@ export const systemColors = {
   GREY_MEDIUM: '#ccc'
 };
 
+export const typeSearchEnum = {
+  MONTH: 'MONTH',
+  YEAR: 'YEAR'
+};
+
 export const appRoutes = {
   users: 'users',
   clients: 'clients',
@@ -31,7 +35,8 @@ export const appRoutes = {
   visits: 'visits',
   vehicles: 'vehicles',
   dre: 'dre',
-  applications: 'applications'
+  applications: 'applications',
+  dashboardYear: typeSearchEnum.YEAR.toLocaleLowerCase()
 };
 
 export const apiRoutes = {
@@ -171,6 +176,7 @@ export const arrayExpenses = [
 ];
 
 export const arrayInput = [expensesTypesEnum.INSUMOS];
+export const arrayReaplicacoes = [expensesTypesEnum.REAP];
 export const arrayInvestment = [expensesTypesEnum.INVESTIMENTOS];
 export const arrayCashWithdrawal = [expensesTypesEnum.RETIRADAS];
 

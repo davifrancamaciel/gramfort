@@ -1,30 +1,35 @@
 "use strict";
 
-const { startOfMonth, endOfMonth, startOfYear } = require('date-fns');
+const { startOfMonth } = require('date-fns');
 const { executeSelect } = require("../services/ExecuteQueryService");
-const { limitCurrentYear, andCompany } = require("./utils");
-const { productCategoriesEnum } = require('../utils/defaultValues');
+const { limitCurrentYear, andCompany, getDateStart, getDateEnd } = require("./utils");
+const { productCategoriesEnum, typeSearchEnum } = require('../utils/defaultValues');
 
-const salesMonthDashboard = async (date, isAdm, user, individualCommission, companyId, acc = false) => {
-    const start = !acc ? startOfMonth(date).toISOString() : startOfYear(date).toISOString();
+const salesPeriodDashboard = async (date, isAdm, user, companyId, type = typeSearchEnum.MONTH) => {
+    
+    const [sales] = await salesDashboard(date, isAdm, user, companyId, type);
+    const [visits] = await visitsPaidOut(date, isAdm, user, companyId, type);
+    const [m2] = await productsM2(date, isAdm, user, companyId, type);
+    const [satisfaction] = await salesSatisfaction(isAdm, user, companyId);
+    const [applications] = await tanksApplied(date, isAdm, user, companyId, type);
+
+    return { ...sales, ...m2, ...visits, ...satisfaction, ...applications };
+}
+
+const salesDashboard = async (date, isAdm, user, companyId, type = typeSearchEnum.MONTH) => {
+    const start = getDateStart(date, type);
+    const end = getDateEnd(date, type);
+
     const query = ` SELECT 
                         COUNT(s.id) count,                      
                         SUM(s.value) totalValueMonth, 
                         SUM(s.valueInput) totalValueInputMonth                     
                     FROM sales s                     
-                    WHERE s.approved = true AND s.saleDate BETWEEN '${start}' AND '${endOfMonth(date).toISOString()}' 
-                    ${isAdm ? andCompany('s', companyId) : andCompany('s', user.companyId)}
-                    ${individualCommission ? ` AND s.userId = ${user.userId}` : ''}`
-    const [result] = await executeSelect(query);
-    const [visits] = await visitsPaidOut(date, isAdm, user, companyId, acc);
-    if (acc)
-        return { ...result, ...visits };
-
-    const [m2] = await productsM2(date, isAdm, user, companyId);
-    const [satisfaction] = await salesSatisfaction(isAdm, user, companyId);
-    const [applications] = await tanksApplied(date, isAdm, user, companyId);
-
-    return { ...result, ...m2, ...visits, ...satisfaction, ...applications };
+                    WHERE s.approved = true AND s.saleDate BETWEEN '${start}' AND '${end}' 
+                    ${isAdm ? andCompany('s', companyId) : andCompany('s', user.companyId)}`
+    const result = await executeSelect(query);
+    
+    return result;
 }
 
 const salesDre = async (date, isAdm, user, companyId, approved = true) => {
@@ -68,25 +73,30 @@ const m2Dre = async (date, isAdm, user, companyId) => {
     return result
 }
 
-const productsM2 = async (date, isAdm, user, companyId) => {
+const productsM2 = async (date, isAdm, user, companyId, type) => {
+    const start = getDateStart(date, type);
+    const end = getDateEnd(date, type);
+
     const query = ` SELECT SUM(sp.amount) m2 
                     FROM saleProducts sp 
                     INNER JOIN sales s ON s.id = sp.saleId 
                     INNER JOIN products p ON p.id = sp.productId 
                     INNER JOIN companies c ON c.id = s.companyId 
                     WHERE s.approved = true AND 
-                          s.saleDate BETWEEN '${startOfMonth(date).toISOString()}' AND '${endOfMonth(date).toISOString()}' AND 
+                          s.saleDate BETWEEN '${start}' AND '${end}' AND 
                           p.categoryId = ${productCategoriesEnum.SERVICO_M2} ${isAdm ? andCompany('s', companyId) : andCompany('s', user.companyId)}`
 
     const result = await executeSelect(query);
     return result
 }
 
-const visitsPaidOut = async (date, isAdm, user, companyId, acc) => {
-    const start = !acc ? startOfMonth(date).toISOString() : startOfYear(date).toISOString();
+const visitsPaidOut = async (date, isAdm, user, companyId, type) => {
+    const start = getDateStart(date, type);
+    const end = getDateEnd(date, type);
+
     const query = ` SELECT COUNT(s.id) countVisis, SUM(s.value) totalValueVisitsMonth FROM visits s 
                     WHERE s.paidOut = true AND 
-                          s.paymentDate BETWEEN '${start}' AND '${endOfMonth(date).toISOString()}' 
+                          s.paymentDate BETWEEN '${start}' AND '${end}' 
                     ${isAdm ? andCompany('s', companyId) : andCompany('s', user.companyId)}`
 
     const result = await executeSelect(query);
@@ -133,13 +143,16 @@ const applicationDre = async (date, isAdm, user, companyId) => {
     return result
 }
 
-const tanksApplied = async (date, isAdm, user, companyId) => {
+const tanksApplied = async (date, isAdm, user, companyId, type) => {
+    const start = getDateStart(date, type);
+    const end = getDateEnd(date, type);
+
     const query = ` SELECT 	SUM(a.amount) tanksApplied                           
                     FROM applications a 
-                    WHERE a.date BETWEEN '${startOfMonth(date).toISOString()}' AND '${endOfMonth(date).toISOString()}' 
+                    WHERE a.date BETWEEN '${start}' AND '${end}' 
                     ${isAdm ? andCompany('a', companyId) : andCompany('a', user.companyId)}`
     const result = await executeSelect(query);
     return result
 }
 
-module.exports = { salesMonthDashboard, visitsPaidOutDre, salesDre, m2Dre, applicationDre }
+module.exports = { salesPeriodDashboard, visitsPaidOutDre, salesDre, m2Dre, applicationDre }
